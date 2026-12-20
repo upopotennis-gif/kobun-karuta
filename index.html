@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="古文の動詞の活用の種類と、助動詞の意味・接続を、カルタ取りで覚えるページ。ひとり稽古とCPU対戦。">
+<title>古文カルタ</title>
+<style>
+:root{--ai:#2f5d50;--pat:url(seigaiha.jpg);--kinari:#f4efe3;--paper:#f7f3ea;--gold:#b7a67f;--ink:#1a1a1a;--sub:#6b5d3e;--red:#b3372f;--ok:#2f6b4a;
+ --min:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--san:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+#app.tj{--ai:#7a2533;--pat:url(shippo.jpg)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--kinari);color:var(--ink);font-family:var(--san);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;min-height:100%}
+.pad{padding:0 16px 32px}
+
+/* ホーム */
+.hero{background:var(--ai) var(--pat) center/240px;color:var(--kinari);text-align:center;padding:30px 16px 26px}
+.hero .plaque{display:inline-block;background:var(--kinari);color:var(--ink);padding:12px 22px;border-radius:4px;box-shadow:0 0 0 2px var(--kinari),0 0 0 4px var(--ai),0 0 0 5px var(--kinari)}
+.hero small{display:block;font-size:14px;letter-spacing:.3em;color:var(--sub);margin-bottom:2px}
+.hero h1{font-family:var(--min);font-size:28px;letter-spacing:.12em}
+.hero p{margin-top:14px;font-size:14px;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.group{margin-top:20px}
+.group h2{font-size:14px;color:var(--sub);font-weight:600;margin-bottom:8px;letter-spacing:.08em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg.two button{flex:1 1 calc(50% - 3px)}
+.seg button{flex:1 1 auto;min-width:64px;min-height:44px;padding:8px 10px;border:1.5px solid var(--gold);border-radius:8px;background:#fff;font-size:16px;line-height:1.3}
+.seg button small{display:block;font-size:14px;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff;font-weight:700}
+.seg button[aria-pressed=true] small{color:#eadfc4}
+.seg button:disabled{opacity:.4}
+.start{display:block;width:100%;margin-top:26px;min-height:56px;border-radius:10px;background:var(--red);color:#fff;font-size:19px;font-weight:700;letter-spacing:.2em;font-family:var(--min)}
+.links{display:flex;gap:8px;margin-top:14px}
+.links button{flex:1;min-height:46px;border-radius:8px;border:1.5px solid var(--ai);color:var(--ai);font-weight:600;background:#fff;font-size:15px;padding:6px 8px;line-height:1.35}
+.note{margin-top:14px;font-size:14px;color:var(--sub);text-align:center;line-height:1.7}
+
+/* ゲーム */
+.game{height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#e9e2d0}
+.bar{display:flex;align-items:center;gap:8px;background:var(--ai);color:var(--kinari);padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));font-size:14px}
+.bar button{min-width:44px;min-height:44px;border-radius:6px;color:var(--kinari);font-size:14px;border:1px solid rgba(255,255,255,.35);padding:0 8px}
+.bar .mid{flex:1;text-align:center;line-height:1.3;margin-right:52px}
+.bar .mid b{font-size:16px}
+.bar .mid span{display:block;font-size:14px;opacity:.9}
+.yomi{background:var(--paper);margin:8px 8px 0;border-radius:8px;border:1.5px solid var(--gold);padding:10px 14px 12px;position:relative}
+.yomi .lab{font-size:14px;color:var(--sub);letter-spacing:.1em;display:flex;justify-content:space-between}
+.yomi .q{font-family:var(--min);font-weight:700;height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;margin-top:2px}
+.q .pw{font-size:40px;line-height:1.5;letter-spacing:.06em}
+.q .pw rt{font-size:15px;font-weight:600;letter-spacing:.1em}
+.q .pw.s{font-size:28px}
+.q .ps{font-family:var(--san);font-weight:600;font-size:15px;color:var(--sub)}
+.q .pt{font-size:21px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.q .pt.long{font-size:17px}
+.q .soe{font-family:var(--san);font-weight:600;font-size:15px;line-height:1.45;color:#4a3d22;border-top:1.5px dashed var(--gold);padding-top:6px;white-space:pre-line}
+.q .soe span{display:inline-block;background:#ece4d1;border-radius:4px;padding:0 6px;margin-right:6px;font-size:14px}
+.yomi .time{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 6px 6px;overflow:hidden}
+.yomi .time b{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;transform:scaleX(0)}
+.yomi .time b.run{transform:scaleX(1);animation:shrink var(--wait) linear forwards}
+@keyframes shrink{to{transform:scaleX(0)}}
+.fieldwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;margin:8px}
+.field{width:min(100cqw,calc(100cqh * 220 / 273));aspect-ratio:220/273;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px}
+.field.f9{width:min(100cqw,calc(100cqh * 240 / 273));aspect-ratio:240/273;grid-template-columns:repeat(3,1fr);gap:7px}
+.slot{min-width:0;min-height:0;border-radius:6px;border:1.5px dashed rgba(0,0,0,.16)}
+.card{display:block;width:100%;height:100%;border-radius:6px;background:var(--ai) var(--pat) center/160px;padding:4px;position:relative;container-type:size;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .08s}
+.card:active{transform:scale(.96)}
+.card .in{width:74%;height:84%;margin:8% auto 0;border-radius:3px;background:var(--kinari);overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--kinari),0 0 0 2px var(--ai),0 0 0 3px var(--kinari)}
+.nm{writing-mode:vertical-rl;font-family:var(--min);font-weight:700;font-size:min(24cqh,36cqw);letter-spacing:.06em;line-height:1.15;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nm.l3{font-size:min(19cqh,32cqw)}
+.nm.l4{font-size:min(15cqh,28cqw);letter-spacing:0}
+.nm small{font-family:var(--san);font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--sub)}
+.card.wrong{opacity:.35;pointer-events:none}
+.card.wrong:after{content:"×";color:var(--red);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48cqw;font-weight:900;font-family:var(--san)}
+.card.hit{outline:4px solid #e0a82e;outline-offset:-1px;z-index:1}
+.card.cpu{outline:4px solid var(--red);outline-offset:-1px;z-index:1}
+.lock .card{pointer-events:none}
+.toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:84dvh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);padding:14px 16px max(16px,env(safe-area-inset-bottom));z-index:6;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+.sheet .res{font-weight:800;font-size:17px;margin-bottom:8px}
+.sheet .res.ok{color:var(--ok)}.sheet .res.ng{color:var(--red)}
+.sheet .res small{font-weight:600;font-size:14px;color:var(--sub);margin-left:6px}
+.sheet .next{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:10px;background:var(--ai);color:#fff;font-size:17px;font-weight:700;letter-spacing:.1em}
+
+/* 札の裏（答えのシート・札帳で共通） */
+.ura .name{font-family:var(--min);font-size:26px;font-weight:700;line-height:1.3}
+.ura .name small{font-family:var(--san);font-size:15px;font-weight:600;color:var(--sub);margin-left:6px}
+.ura .kind{font-size:16px;font-weight:700;color:var(--ai);margin-top:2px}
+.ura dl{margin-top:6px;font-size:15px;line-height:1.6}
+.ura dl div{display:flex;gap:8px;padding:2px 0}
+.ura dt{flex:0 0 3.2em;color:var(--sub);font-weight:600;font-size:14px;padding-top:1px}
+.ura dd{flex:1;min-width:0}
+.kt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.kt div{border:1px solid #cfc5aa;border-radius:4px;text-align:center;padding:2px 2px 4px;background:var(--paper)}
+.kt span{display:block;font-size:14px;color:var(--sub)}
+.kt b{display:block;min-height:1.35em;font-family:var(--min);font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.kt-lab{font-size:14px;color:var(--sub);font-weight:600;margin-top:8px}
+.how{margin-top:8px;font-size:15px;line-height:1.6;background:#f1ead7;border-radius:6px;padding:6px 10px}
+.how b{color:var(--ai)}
+
+/* 結果・札帳・説明 */
+.top{position:sticky;top:0;background:var(--ai);color:var(--kinari);display:flex;align-items:center;gap:8px;padding:8px;z-index:3}
+.top button{min-height:44px;padding:0 12px;border-radius:6px;border:1px solid rgba(255,255,255,.35);color:var(--kinari);font-size:14px}
+.top h1{font-family:var(--min);font-size:18px;letter-spacing:.1em;flex:1;text-align:center;margin-right:60px}
+.big{text-align:center;padding:24px 0 8px}
+.big .v{font-family:var(--min);font-size:44px;font-weight:700;color:var(--ai);line-height:1.2}
+.big .v small{font-size:18px}
+.big p{font-size:14px;color:var(--sub);margin-top:6px;line-height:1.7}
+.big .best{display:inline-block;margin-top:8px;background:#e0a82e;color:#3b2a00;font-weight:700;font-size:14px;padding:3px 12px;border-radius:999px}
+.log{list-style:none;margin-top:16px;border-top:1px solid #dcd3bd}
+.log li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #dcd3bd;font-size:15px}
+.log .m{width:22px;text-align:center;font-weight:800}
+.log .m.ok{color:var(--ok)}.log .m.ng{color:var(--red)}
+.log .n{flex:1;min-width:0;font-family:var(--min);font-weight:700}
+.log .n small{font-family:var(--san);font-weight:400;font-size:14px;color:var(--sub);margin-left:6px}
+.log .p{font-size:14px;color:var(--sub);text-align:right;white-space:nowrap}
+.cho h2{font-family:var(--min);font-size:18px;margin:24px 0 4px;padding-left:10px;border-left:5px solid var(--ai)}
+.cho h3{font-size:15px;color:var(--ai);margin:16px 0 0;padding:4px 8px;background:#ece4d1;border-radius:4px}
+.cho .hint{font-size:14px;color:var(--sub);line-height:1.6;margin-top:4px}
+.item{padding:12px 0;border-bottom:1px solid #dcd3bd;position:relative}
+.item .badge{position:absolute;right:0;top:14px}
+.badge{font-size:14px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.badge.ok{background:#dcebdf;color:var(--ok)}.badge.ng{background:#f3dad7;color:var(--red)}.badge.no{background:#e7e0cc;color:var(--sub)}
+.doc h2{font-family:var(--min);font-size:17px;margin:22px 0 8px;padding-left:10px;border-left:5px solid var(--ai)}
+.doc p,.doc li{font-size:16px;line-height:1.8}
+.doc ul{padding-left:1.3em}
+/* 横長の場（パソコン・横向き） */
+@container (min-aspect-ratio: 13/10){
+  .field{width:min(100cqw,calc(100cqh * 330 / 182));aspect-ratio:330/182;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr);gap:8px}
+  .field.f9{width:min(100cqw,calc(100cqh * 275 / 182));aspect-ratio:275/182;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr)}
+}
+/* パソコン幅 */
+@media (min-width:800px){
+  #app{max-width:760px}
+  #app:has(.game){max-width:1100px}
+  .hero{padding:44px 16px 36px;border-radius:0 0 16px 16px}
+  .hero h1{font-size:36px}
+  .hero p{font-size:16px}
+  .pad{padding:0 24px 48px}
+  .seg button{font-size:17px;min-height:52px}
+  .bar{padding:8px 14px;font-size:16px}
+  .bar .mid b{font-size:19px}
+  .bar button{font-size:15px;padding:0 14px}
+  .yomi{margin:14px 14px 0;padding:14px 24px 18px}
+  .yomi .q{height:190px}
+  .q .pw{font-size:54px}.q .pw.s{font-size:38px}.q .pt{font-size:28px}.q .pt.long{font-size:22px}.q .soe,.q .ps{font-size:18px}
+  .fieldwrap{margin:14px}
+  .card{cursor:pointer}
+  .card:hover{transform:translateY(-4px);box-shadow:0 6px 14px rgba(0,0,0,.3)}
+  .card:active{transform:scale(.97)}
+  .nm small{font-size:16px}
+  .sheet{left:0;right:0;margin:0 auto;max-width:720px;padding:20px 24px 24px}
+  .sheet .res{font-size:20px}
+  .toast{font-size:18px;padding:12px 24px}
+  .cho .items{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-content:start}
+  .log li{font-size:17px}
+  .seg button:not(:disabled):hover,.links button:hover{border-color:var(--ai)}
+  .start:not(:disabled):hover,.sheet .next:hover{filter:brightness(1.08)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="cards.js"></script>
+<script>
+'use strict';
+const app=document.getElementById('app');
+const KEY='kobun-karuta-v1';
+const FIELD=12, OTE=20;
+const KEI=['未然','連用','終止','連体','已然','命令'];
+// 札の種類（遊び）。lim はひとり稽古の持ち時間（ミリ秒）
+const GAMES={
+  v1:{name:'動詞 早取り',sub:'活用の種類を取る',aux:false,lim:5000,fixed:true,lab:'動詞'},
+  v2:{name:'動詞 札取り',sub:'行と種類から動詞を',aux:false,lim:8000,lab:'行・種類'},
+  jm:{name:'助動詞 意味',sub:'意味から取る',aux:true,lim:8000,lab:'意味'},
+  jc:{name:'助動詞 接続',sub:'接続と型から取る',aux:true,lim:8000,lab:'接続・型'},
+};
+let store={stats:{},best:{},settings:{game:'v1',mode:'solo',cpu:'mid',aux:'c3',range:'all',count:10}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)store={stats:s.stats||{},best:s.best||{},settings:{...store.settings,...(s.settings||{})}};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+const S=store.settings;
+if(!GAMES[S.game])S.game='v1';
+const byId={};[...VERBS,...TYPES,...AUX].forEach(c=>byId[c.id]=c);
+const typeOf=v=>TYPES.find(t=>t.name===v.type);
+const skey=(game,id)=>game+':'+id;
+const stat=(game,id)=>store.stats[skey(game,id)]||{n:0,ok:0,ng:0,last:''};
+const universe=(game,aux)=>!GAMES[game].aux?VERBS:aux==='c3'?AUX.filter(a=>a.c3):AUX;
+const askable=(game,aux,range)=>range==='review'?universe(game,aux).filter(c=>stat(game,c.id).last==='ng'):universe(game,aux);
+const CPU={weak:['弱',.5,.9],mid:['中',.32,.56],strong:['強',.2,.35]};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let timers=[];const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t;};
+const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];};
+const theme=()=>{app.className=GAMES[S.game].aux?'tj':'tv';};
+const fullType=v=>{const t=typeOf(v);return /変格/.test(t.full)?t.full:v.gyo+'行'+t.full;};
+// 助動詞の中身は束で同じ。添え書きだけ、束（中3／高校）ごとに決まる
+const auxInfo=(a,aux)=>aux==='c3'&&a.c3?{...a,pm:a.c3.pm,pc:a.c3.pc}:a;
+
+/* ---------- 札の裏 ---------- */
+const ktHTML=forms=>`<div class="kt">${forms.map((f,i)=>`<div><span>${KEI[i]}</span><b>${esc(f)}</b></div>`).join('')}</div>`;
+function uraHTML(c,aux,withHow){
+  if(c.id[0]==='v'){const t=typeOf(c);
+    return `<div class="ura"><div class="name">${esc(c.w)}<small>${esc(c.y)}</small></div><div class="kind">${fullType(c)}</div>
+      <dl><div><dt>意味</dt><dd>${esc(c.imi)}</dd></div></dl>${ktHTML(c.forms)}
+      ${withHow?`<div class="how"><b>${t.name}の見分け方</b>　${esc(t.how)}</div>`:''}</div>`;}
+  const a=auxInfo(c,aux);
+  return `<div class="ura"><div class="name">${esc(c.w)}</div>
+    <dl><div><dt>接続</dt><dd>${esc(a.conn)}につく</dd></div>${a.kata?`<div><dt>型</dt><dd>${esc(a.kata)}</dd></div>`:''}
+    <div><dt>意味</dt><dd>${a.imi.map(esc).join('<br>')}</dd></div></dl>
+    ${a.rows.map(r=>(r[0]?`<div class="kt-lab">${esc(r[0])}</div>`:'')+ktHTML(r[1])).join('')}</div>`;
+}
+
+/* ---------- ホーム ---------- */
+function seg(key,opts,cls){return `<div class="seg ${cls||''}">${opts.map(o=>`<button data-set="${key}" data-val="${o[0]}" aria-pressed="${String(S[key])===String(o[0])}" ${o[3]?'disabled':''}>${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</button>`).join('')}</div>`;}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  if(e.target.closest&&e.target.closest('input,button,a'))return;
+  const b=document.querySelector('.sheet .next');
+  if(b){e.preventDefault();b.click();}
+});
+let SCREEN=null;
+function home(){
+  SCREEN=home;clearTimers();theme();
+  const G=GAMES[S.game];
+  if(S.range==='review'&&!askable(S.game,S.aux,'review').length)S.range='all';
+  const all=askable(S.game,S.aux,'all').length, weak=askable(S.game,S.aux,'review').length;
+  const n=S.range==='review'?weak:all;
+  const got=universe(S.game,S.aux).filter(c=>stat(S.game,c.id).ok>0).length;
+  app.innerHTML=`<div class="hero"><div class="plaque"><small>動詞・助動詞</small><h1>古文カルタ</h1></div><p>読み札を見て、早く取るほど高得点</p></div>
+  <div class="pad">
+   <div class="group"><h2>札の種類</h2>${seg('game',Object.entries(GAMES).map(([k,v])=>[k,v.name,v.sub]),'two')}</div>
+   ${G.aux?`<div class="group"><h2>助動詞の束</h2>${seg('aux',[['c3','中学3年','13語'],['hs','高校','28語']])}</div>`:''}
+   <div class="group"><h2>遊び方</h2>${seg('mode',[['solo','ひとり稽古','得点をのばす'],['cpu','CPU対戦','枚数で勝負']])}</div>
+   ${S.mode==='cpu'?`<div class="group"><h2>相手の強さ</h2>${seg('cpu',[['weak','弱'],['mid','中'],['strong','強']])}</div>`:''}
+   <div class="group"><h2>出す札</h2>${seg('range',[['all','ぜんぶ',all+'枚'],['review','苦手札',weak+'枚',!weak]])}</div>
+   <div class="group"><h2>読む枚数</h2>${seg('count',[[10,'10枚'],[20,'20枚'],[0,'ぜんぶ']])}</div>
+   <button class="start" id="go">はじめる</button>
+   <div class="links"><button data-go="cho">札帳</button><button data-go="how">遊び方</button></div>
+   <p class="note">「${G.name}」でこれまでに取れた札 ${got} / ${all} 枚<br>今回読むのは ${Math.min(S.count||n,n)} 枚</p>
+  </div>`;
+  window.scrollTo(0,0);
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.set){let v=b.dataset.val;if(b.dataset.set==='count')v=+v;S[b.dataset.set]=v;save();const y=window.scrollY;(SCREEN||home)();window.scrollTo(0,y);}
+  else if(b.id==='go')startGame();
+  else if(b.dataset.go==='home')home();
+  else if(b.dataset.go==='cho')cho();
+  else if(b.dataset.go==='how')how();
+  else if(b.dataset.go==='again')startGame();
+  else if(b.dataset.go==='review'){S.range='review';save();startGame();}
+});
+
+/* ---------- ゲーム ---------- */
+let g=null;
+const weight=id=>1+(stat(g?g.game:S.game,id).last==='ng'?2:0);
+// 場に同じ語の札（断定の「なり」と伝聞の「なり」など）を2枚並べない
+const wordsOn=slots=>new Set(slots.filter(Boolean).map(id=>byId[id].w));
+function fill(slots,pool){
+  for(let i=0;i<slots.length;i++){if(slots[i])continue;
+    const on=wordsOn(slots),k=pool.findIndex(id=>!on.has(byId[id].w));
+    if(k>=0)slots[i]=pool.splice(k,1)[0];}
+}
+function startGame(){
+  SCREEN=null;theme();
+  const G=GAMES[S.game];
+  let range=S.range;
+  let cards=askable(S.game,S.aux,range);if(!cards.length){range=S.range='all';cards=askable(S.game,S.aux,'all');}
+  g={game:S.game,G,mode:S.mode,cpu:S.cpu,aux:S.aux,range,round:0,score:0,me:0,cpuN:0,ote:0,log:[],cur:null,target:null,phase:''};
+  // 苦手札が先に出やすいように重みつきで並べる
+  const order=cards.map(c=>[Math.pow(Math.random(),1/weight(c.id)),c.id]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  g.N=Math.min(S.count||cards.length,cards.length);
+  if(G.fixed){g.slots=TYPES.map(t=>t.id);g.queue=order.slice(0,g.N);}
+  else{
+    // 取る札を場に並べ、足りない分は読まれない札で埋める
+    const slots=Array(FIELD).fill(null),pool=order.slice(0,g.N);
+    fill(slots,pool);
+    const ask=new Set(order.slice(0,g.N));
+    const rest=shuffle(universe(S.game,S.aux).map(c=>c.id).filter(id=>!ask.has(id)));
+    fill(slots,rest);
+    g.slots=shuffle(slots);g.pool=pool;g.ask=ask;
+  }
+  app.innerHTML=`<div class="game"><div class="bar"><button id="quit">やめる</button><div class="mid" id="mid"></div></div>
+   <div class="yomi"><div class="lab"><span>読み札（${G.lab}）</span><span id="cnt"></span></div><div class="q" id="q"></div><div class="time"><b id="tm"></b></div></div>
+   <div class="fieldwrap"><div class="field ${G.fixed?'f9':''}" id="field"></div></div></div>`;
+  document.getElementById('quit').onclick=()=>{clearTimers();home();};
+  document.getElementById('field').addEventListener('click',onTap);
+  nextRound();
+}
+const deckLabel=()=>g.G.name+(g.G.aux?(g.aux==='c3'?'・中3':'・高校'):'')+(g.range==='review'?'・苦手札':'');
+function drawBar(){
+  document.getElementById('mid').innerHTML=g.mode==='solo'?`<b>${g.score} 点</b><span>ひとり稽古・${deckLabel()}</span>`:`<b>あなた ${g.me} － ${g.cpuN} CPU</b><span>CPU（${CPU[g.cpu][0]}）・${deckLabel()}</span>`;
+  document.getElementById('cnt').textContent=`${Math.min(g.round+1,g.N)} / ${g.N} 枚目`;
+}
+function cardHTML(id){
+  const c=byId[id],w=c.id[0]==='t'?c.name:c.w,L=[...w].length;
+  return `<div class="slot" style="border:0"><button class="card" data-id="${id}" aria-label="${esc(w)}"><span class="in"><span class="nm ${L>=4?'l4':L===3?'l3':''}">${esc(w)}${c.id[0]==='v'?`<small>${esc(c.y)}</small>`:''}</span></span></button></div>`;
+}
+function drawField(){
+  const f=document.getElementById('field');f.classList.remove('lock');
+  f.innerHTML=g.slots.map(id=>id?cardHTML(id):'<div class="slot"></div>').join('');
+}
+function promptHTML(c){
+  if(g.game==='v1')return `<div class="pw"><ruby>${esc(c.w)}<rt>${esc(c.y)}</rt></ruby></div><div class="ps">活用の種類は？</div>`;
+  if(g.game==='v2')return `<div class="pw s">${fullType(c)}</div><div class="ps">の動詞は？</div>`;
+  const a=auxInfo(c,g.aux),p=g.game==='jm'?a.pm:a.pc;
+  return `<div class="pt ${p[0].length>22?'long':''}">${esc(p[0])}</div>${p[1]?`<div class="soe"><span>添え書き</span>${esc(p[1])}</div>`:''}`;
+}
+function nextRound(){
+  clearTimers();
+  let cur;
+  if(g.G.fixed){if(g.round>=g.N){finish();return;}cur=g.queue[g.round];g.target=typeOf(byId[cur]).id;}
+  else{
+    const on=g.slots.filter(id=>id&&g.ask.has(id));
+    if(g.round>=g.N||!on.length){finish();return;}
+    let tot=on.reduce((s,id)=>s+weight(id),0),r=Math.random()*tot;cur=on[0];
+    for(const id of on){r-=weight(id);if(r<=0){cur=id;break;}}
+    g.target=cur;
+  }
+  g.cur=cur;g.phase='ready';g.missed=false;g.locked=false;
+  drawBar();drawField();
+  const q=document.getElementById('q');q.innerHTML='';
+  const tm=document.getElementById('tm');tm.className='';
+  later(()=>{
+    q.innerHTML=promptHTML(byId[cur]);g.phase='play';g.t0=performance.now();
+    if(g.mode==='solo'){tm.style.setProperty('--wait',g.G.lim+'ms');tm.className='run';later(()=>settle('time'),g.G.lim);}
+    else{const p=CPU[g.cpu];later(()=>settle('cpu'),g.G.lim*rnd(p[1],p[2]));}
+  },500);
+}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.querySelector('.game').appendChild(t);later(()=>t.remove(),1100);}
+function onTap(e){
+  const b=e.target.closest('.card');if(!b||!g||g.phase!=='play'||g.locked)return;
+  if(b.dataset.id===g.target){settle('me');return;}
+  b.classList.add('wrong');g.missed=true;g.ote++;
+  if(g.mode==='solo'){g.score=Math.max(0,g.score-OTE);drawBar();toast(`お手つき −${OTE}点`);}
+  else{g.locked=true;document.getElementById('field').classList.add('lock');toast('お手つき！ この札は休み');later(()=>settle('cpu'),900);}
+}
+function settle(who){
+  if(g.phase!=='play')return;
+  const ms=performance.now()-g.t0,frac=Math.min(1,ms/g.G.lim);
+  g.phase='done';clearTimers();
+  const c=byId[g.cur],clean=who==='me'&&!g.missed;
+  document.getElementById('tm').className='';
+  const el=document.querySelector(`.card[data-id="${g.target}"]`);
+  document.getElementById('field').classList.add('lock');
+  let pts=0,head,cls;
+  const sec=(ms/1000).toFixed(1);
+  if(who==='me'){
+    el.classList.add('hit');g.me++;
+    if(g.mode==='solo'){pts=Math.round(100-70*frac);g.score+=pts;head=`取った！ ＋${pts}点`;}else head='取った！';
+    head+=`<small>${sec}秒で</small>`;cls='ok';
+  }else if(who==='cpu'){el.classList.add('cpu');g.cpuN++;head=g.locked?'お手つき … CPUが取りました':'CPUに取られました';cls='ng';}
+  else{el.classList.add('cpu');head='時間切れ';cls='ng';}
+  const k=skey(g.game,g.cur),st=store.stats[k]=stat(g.game,g.cur);st.n++;if(clean){st.ok++;st.last='ok';}else{st.ng++;st.last='ng';}save();
+  g.log.push({id:g.cur,who,clean,sec,pts});
+  g.round++;drawBar();
+  document.getElementById('cnt').textContent=`${g.round} / ${g.N} 枚目`;
+  if(!g.G.fixed)g.ask.delete(g.cur);
+  const last=g.round>=g.N||(!g.G.fixed&&!g.ask.size);
+  const sh=document.createElement('div');sh.className='sheet';
+  sh.innerHTML=`<div class="res ${cls}">${head}</div>${uraHTML(c,g.aux,g.game==='v1')}<button class="next">${last?'結果を見る':'次の札へ'}</button>`;
+  document.querySelector('.game').appendChild(sh);
+  sh.querySelector('.next').onclick=()=>{
+    sh.remove();
+    if(!g.G.fixed){const i=g.slots.indexOf(g.cur);g.slots[i]=null;fill(g.slots,g.pool);}
+    nextRound();
+  };
+}
+function finish(){
+  clearTimers();
+  const ok=g.log.filter(l=>l.clean).length,ng=g.log.length-ok;
+  let big;
+  if(g.mode==='solo'){
+    const k=`${g.game}-${g.G.aux?g.aux:''}-${g.N}`,prev=store.best[k]||0,isBest=g.range!=='review'&&g.score>prev;
+    if(isBest){store.best[k]=g.score;save();}
+    big=`<div class="v">${g.score}<small> 点</small></div><p>${g.log.length}枚中 ${ok}枚をお手つきなしで取りました（お手つき ${g.ote}回）<br>${g.range!=='review'?`この設定の最高記録 ${Math.max(prev,g.score)}点`:''}</p>${isBest&&prev?'<span class="best">記録更新</span>':''}`;
+  }else{
+    const r=g.me>g.cpuN?'勝ち':g.me<g.cpuN?'負け':'引き分け';
+    big=`<div class="v">${r}</div><p>あなた ${g.me}枚 － ${g.cpuN}枚 CPU（${CPU[g.cpu][0]}）<br>お手つき ${g.ote}回</p>`;
+  }
+  const weak=askable(g.game,g.aux,'review').length;
+  const sub=c=>c.id[0]==='v'?fullType(c):auxInfo(c,g.aux).pm[0].replace(/\n/g,'');
+  app.innerHTML=`<div class="top"><button data-go="home">ホーム</button><h1>結果</h1></div><div class="pad">
+   <div class="big">${big}</div>
+   <button class="start" data-go="again" style="margin-top:12px">もう一度</button>
+   ${ng&&weak?`<div class="links"><button data-go="review">間違えた札だけ復習（苦手札 ${weak}枚）</button></div>`:''}
+   <ul class="log">${g.log.map(l=>{const c=byId[l.id];return `<li><span class="m ${l.clean?'ok':'ng'}">${l.clean?'○':'×'}</span><span class="n">${esc(c.w)}<small>${esc(sub(c))}</small></span><span class="p">${l.who==='me'?`${l.sec}秒${l.clean?'':'（お手つき後）'}${g.mode==='solo'?`　＋${l.pts}`:''}`:l.who==='cpu'?'CPU':'時間切れ'}</span></li>`;}).join('')}</ul>
+  </div>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------- 札帳 ---------- */
+function badge(c){
+  const ss=Object.keys(GAMES).filter(k=>GAMES[k].aux===(c.id[0]==='a')).map(k=>stat(k,c.id));
+  const n=ss.reduce((s,x)=>s+x.n,0),ok=ss.reduce((s,x)=>s+x.ok,0);
+  return !n?'<span class="badge no">まだ</span>':ss.some(x=>x.last==='ng')?'<span class="badge ng">苦手</span>':`<span class="badge ok">取れた ${ok}回</span>`;
+}
+function cho(){
+  SCREEN=cho;theme();
+  const item=c=>`<div class="item">${badge(c)}${uraHTML(c,S.aux,false)}</div>`;
+  const verbs=TYPES.map(t=>`<h3>${t.full}</h3><p class="hint">見分け方：${esc(t.how)}</p><div class="items">${VERBS.filter(v=>v.type===t.name).map(item).join('')}</div>`).join('');
+  const list=universe('jm',S.aux),grps=[...new Set(list.map(a=>a.grp))];
+  const aux=grps.map(gr=>`<h3>${gr}につく</h3><div class="items">${list.filter(a=>a.grp===gr).map(item).join('')}</div>`).join('');
+  app.innerHTML=`<div class="top"><button data-go="home">ホーム</button><h1>札帳</h1></div><div class="pad cho">
+   <h2>助動詞</h2><div class="group" style="margin-top:10px">${seg('aux',[['c3','中学3年','13語'],['hs','高校','28語']])}</div>${aux}
+   <h2>動詞（${VERBS.length}語）</h2>${verbs}</div>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------- 遊び方 ---------- */
+function how(){
+  theme();
+  app.innerHTML=`<div class="top"><button data-go="home">ホーム</button><h1>遊び方</h1></div><div class="pad doc">
+  <h2>基本</h2><ul><li>上に読み札が出ます。当てはまる札を、場からタップして取ります。</li><li>取ったあとに、その札の裏（活用・意味・接続）が出ます。</li><li>記録はこの端末の中だけに残ります。</li></ul>
+  <h2>動詞 早取り</h2><ul><li>動詞が1語出ます。場には活用の種類の札が9枚並んでいます。その動詞の活用の種類を取ります。</li><li>迷ったら「ず」を付けてみます。ア段なら四段、イ段なら上二段、エ段なら下二段です。</li></ul>
+  <h2>動詞 札取り</h2><ul><li>「カ行上二段活用」のように、行と種類が出ます。当てはまる動詞を場から取ります。</li></ul>
+  <h2>助動詞 意味・接続</h2><ul><li>「意味」は助動詞の意味、「接続」は何形につくかと活用の型が出ます。当てはまる助動詞を取ります。</li><li>それだけでは1つに決まらないときは、下に「添え書き」が出ます。</li><li>束は「中学3年（13語）」と「高校（28語）」から選べます。意味・接続・活用は『解析古典文法』の書き方に合わせています。</li></ul>
+  <h2>ひとり稽古</h2><ul><li>早く取るほど高得点です（すぐ取ると100点、時間ぎりぎりで30点）。</li><li>お手つきは${OTE}点の減点。時間切れになると0点です。</li></ul>
+  <h2>CPU対戦</h2><ul><li>取った枚数で勝負します。</li><li>お手つきをすると、その札は休みになり、CPUが取ります。</li></ul>
+  <h2>苦手札</h2><ul><li>お手つきをした札、取られた札、時間切れの札は「苦手札」になり、次から出やすくなります。</li><li>お手つきなしで取ると、苦手札から外れます。</li></ul></div>`;
+  window.scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
